@@ -1,5 +1,7 @@
 # Soundstage
 
+**Live demo:** https://senthilnayagam.github.io/soundstage/
+
 A browser tool for planning film and web-series sets and camera moves in Three.js. Everything is built to real-world scale (metres).
 
 ## Run
