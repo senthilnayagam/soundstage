@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Soundstage – 3D set & camera planner</title>
+<link rel="stylesheet" href="style.css" />
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header id="topbar">
+  <div class="brand"><span class="clap"></span>SOUNDSTAGE</div>
+  <input id="setName" class="setname" spellcheck="false" title="Set name" />
+  <div class="grp">
+    <button id="btnNew" title="Start an empty stage">New</button>
+    <button id="btnSaveLib" title="Save to My Library (this browser)">Save</button>
+    <button id="btnOpen" title="Open a .soundstage.json file">Open…</button>
+    <div class="menu">
+      <button class="accent">Export ▾</button>
+      <div class="menu-items">
+        <button id="btnExportJSON">Set + cameras (.json)</button>
+        <button id="btnExportGLB">3D scene + camera moves (.glb)</button>
+        <button id="btnExportCSV">Prop / furniture list (.csv)</button>
+        <button id="btnExportCamCSV">Active camera move, per frame (.csv)</button>
+        <button id="btnSnapshot">Frame grab of active camera (.png)</button>
+      </div>
+    </div>
+  </div>
+  <div class="grp">
+    <button id="btnUndo" title="Undo (Ctrl/Cmd+Z)">↶</button>
+    <button id="btnRedo" title="Redo (Ctrl/Cmd+Shift+Z)">↷</button>
+  </div>
+  <div class="grp">
+    <label class="lbl">Light</label>
+    <select id="envSel">
+      <option value="interior">Interior</option>
+      <option value="studio">Studio (dark)</option>
+      <option value="day">Day exterior</option>
+      <option value="golden">Golden hour</option>
+      <option value="night">Night</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="chkGrid" checked /> Grid</label>
+    <label class="chk"><input type="checkbox" id="chkSnap" checked /> Snap</label>
+    <label class="chk"><input type="checkbox" id="chkFans" checked /> Fans</label>
+  </div>
+  <div class="grp right">
+    <div class="seg" id="viewSeg">
+      <button data-view="editor" class="on">Editor</button>
+      <button data-view="camera">Camera</button>
+    </div>
+  </div>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden />
+</header>
+
+<aside id="left">
+  <nav class="tabs" id="leftTabs">
+    <button data-tab="sets" class="on">Sets</button>
+    <button data-tab="props">Props</button>
+    <button data-tab="outliner">Outliner</button>
+  </nav>
+  <section data-pane="sets" class="pane on">
+    <div id="setList"></div>
+    <h4>My Library <small>(saved in this browser)</small></h4>
+    <div id="libList" class="lib"></div>
+  </section>
+  <section data-pane="props" class="pane">
+    <input id="propSearch" class="search" placeholder="Search props… (chair, bus, judge)" />
+    <div id="propList"></div>
+  </section>
+  <section data-pane="outliner" class="pane">
+    <div id="outliner"></div>
+  </section>
+</aside>
+
+<main id="viewport">
+  <canvas id="c"></canvas>
+  <div id="pipFrame"><span id="pipLabel"></span></div>
+  <div id="camOverlay">
+    <div class="thirds"></div>
+    <div class="safe"></div>
+    <div class="hud tl" id="hudTL"></div>
+    <div class="hud tr" id="hudTR"></div>
+    <div class="hud bl" id="hudBL"></div>
+  </div>
+  <div id="hint">Click to select · <b>W</b> move · <b>E</b> rotate · <b>Del</b> delete · <b>⌘/Ctrl+D</b> duplicate · <b>F</b> focus · <b>C</b> camera view · <b>P</b> pilot · <b>K</b> key from view · <b>Space</b> play</div>
+  <div id="toast"></div>
+</main>
+
+<aside id="right">
+  <section id="inspector" class="card">
+    <h3>Inspector</h3>
+    <div id="inspBody" class="muted">Select a prop in the viewport or outliner.</div>
+  </section>
+  <section id="cameras" class="card">
+    <h3>Cameras <span class="spacer"></span>
+      <button id="btnCamAdd" class="sm" title="New camera from current editor view">+ From view</button>
+    </h3>
+    <div id="camList"></div>
+    <div id="camBody"></div>
+  </section>
+</aside>
+
+<footer id="timeline">
+  <div class="tl-controls">
+    <button id="btnStart" title="Go to start">⏮</button>
+    <button id="btnPlay" class="play" title="Play / pause (Space)">▶</button>
+    <label class="chk"><input type="checkbox" id="chkLoop" checked /> Loop</label>
+    <select id="fpsSel" title="Frame rate"><option>24</option><option>25</option><option>30</option></select>
+    <span id="timecode" class="tc">00:00:00:00</span>
+  </div>
+  <div class="tl-track">
+    <div id="keyTrack"></div>
+    <input type="range" id="scrub" min="0" max="6" step="0.001" value="0" />
+  </div>
+  <div class="tl-controls">
+    <button id="btnKey" class="accent" title="Add/update key at playhead from current view (K)">◆ Key from view</button>
+  </div>
+</footer>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
